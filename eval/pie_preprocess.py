@@ -18,6 +18,7 @@ MERGE_KEEP_FIELDS = {
     "vector",
     "slow_code_col",
     "suggestion",
+    "test_cases"
 }
 
 # 筛选数据集时保留的字段
@@ -27,6 +28,7 @@ FILTER_KEEP_FIELDS = {
     "suggestion",
     "vector",
     "solutions",
+    "test_cases"
 }
 
 def validate_paths(input_path: str | Path, output_path: str | Path) -> None:
