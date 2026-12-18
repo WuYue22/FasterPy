@@ -40,3 +40,5 @@ tzdata==2025.1
 ujson==5.10.0
 unidiff==0.7.5
 urllib3==2.3.0
+datasets==4.0.0
+datasketch==2.0.0
