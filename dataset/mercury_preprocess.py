@@ -8,7 +8,7 @@ dataset_name = "Elfsong/Mercury"
 # dataset = load_dataset(dataset_name)
 # dataset.save_to_disk('E:\\code generation\\mercury')
 dataset=datasets.load_from_disk("E:\\code generation\\mercury")
-data = dataset['eval']
+data = dataset['train']
 samples = []
 
 def parse_runtime_ms(runtime_str):

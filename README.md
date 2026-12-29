@@ -22,7 +22,6 @@ the framework adaptively enhances large language models (LLMs) for code efficien
 ## ✨ Features
 - **Retrieval-Augmented Generation**: We built a knowledge base containing over 6w entries to retrieve code optimization suggestions.
 - **Low-Rank Adaptation (LoRA)**: We performed low-rank fine-tuning of the LLMs using the slow codes and the retrieved optimization suggestions.
-- **Improved PIE Benchmarking Program**: We present an enhanced version of the PIE Benchmarking Program, achieving an improvement in evaluation efficiency.
 
 [//]: # ()
 
@@ -68,14 +67,14 @@ We provide the script `convert_to_message.py` to convert a dataset containing th
 
 **3. Evaluation Dataset**
 
-We adopt the test dataset from [the Python split of the PIE](https://drive.google.com/file/d/1ec8eOWgnBrzy2HlNDlTX6iURwQcIxDXH/view?usp=sharing) as the basis for model evaluation.
+We adopt the test dataset from [the Python split of the PIE](https://drive.google.com/file/d/1ec8eOWgnBrzy2HlNDlTX6iURwQcIxDXH/view?usp=sharing) and the eval dataset from [Mercury](https://huggingface.co/datasets/Elfsong/Mercury) as the basis for model evaluation.
 
 Notably, we removed any samples exhibiting missing or incompatible packages, runtime errors, or mismatches between the program output and
 the expected results defined by the test cases.
-After filtering, the evaluation dataset consists of **752 test instances** that can stably run and produce correct outputs under the current environment.
+After filtering, the evaluation dataset consists of **989 test instances** that can stably run and produce correct outputs under the current environment.
 
-The evaluation dataset is provided in this repository at `eval/to_be_eval/pie-test-alright.jsonl`.
-It contains fields: `problem_id`, `slow_code_col`, `reference_code_col` (manual high-performance solution), and `model_generated_potentially_faster_code_col` (an empty field intended to store the model-generated result).
+The evaluation dataset is provided in this repository at `eval/to_be_eval/test-with-sug.jsonl`.
+It contains fields: `slow_code_col`, `model_generated_potentially_faster_code_col` (an empty field intended to store the model-generated result) and `solutions`.
 
 ### Model Fine-tuning
 Use the following command to download the model into the `models` directory:
@@ -101,7 +100,6 @@ For easier evaluation, we provide the script `generate.py` for batch generation 
 Prepare a jsonl file in the following format:
 ```json
 {
-  "problem_id":"p03371",
   "slow_code_col":"the column name for the input code to be optimized",
   "model_generated_potentially_faster_code_col":"slow_code_col after applying awesome_optimization. This is the code that will be evaluated.",
   "suggestion":"[{'text': 'suggestion in natural language', 'rate': (float)optimization rate, 'distance': (float)distance}, {'text': 'suggestion2', 'rate': (float), 'distance': (float)}]"
@@ -116,51 +114,10 @@ The generated optimized code will be filled into the `model_generated_potentiall
 
 ------
 ## 📊 Evaluation
-### Evaluation Setup and Execution
+We use the [Mercury evaluation program](https://github.com/Elfsong/Mercury_Eval) to evaluate code efficiency
 
-We modified the evaluation code from [madaan/pie-perf: Training language models to make programs faster](https://github.com/madaan/pie-perf), and the usage is similar.
 
-**Step 1.** Save the generations in a jsonl file with the following fields:
-```js
-{
-    "slow_code_col": "the column name for the input code",
-    "model_generated_potentially_faster_code_col": "slow_code_col after applying awesome_optimization. This is the code that will be evaluated. You can also provide a list of different candidates here, and the evaluation will be done for each candidate"
-}
-```
 
-**Step 2.** Next, we need to provide the path to the file with some metadata. We call it the `reference_file` but providing references are optional. The main purpose of this file is to provide information like the language of the code, the problem id, etc. The file should have `slow_code_col` (same as the generations file) and `problem_id`. We join the generations file and the references file on the `slow_code_col` to get the problem id.
-
-**Step 3.** Finally, we need to provide the path to the file with the actual test cases. We call it the inputs_outputs_basepath. This is a directory with the following structure:
-```
-inputs_outputs_basepath/{problem_id}/{inputs, outputs}.txt
-```
-where `{inputs, outputs}.txt` are the input and output files for the problem with id `problem_id`. The input and output are plain text files. Each program is fed `inputs.txt` and the output is compared with `outputs.txt`.
-
-**Step 4.** In addition to these, we need to provide some information about the run. Specifically, the number of times each program should be run, the number of programs to evaluate, the timeout, and so on.
-
-We wrap all of this information is provided in a yaml file `sample_eval_config.yaml`. Here is an example:
-```yaml
-model_generated_outputs_path: "to_be_eval/test-qw2.5-7b-i.jsonl"
-inputs_outputs_basepath: "codenet/public_test_cases"
-reference_file_path: "py_reference.jsonl"
-output_report_file_path: "eval-results/test-qw2.5-7b-i-report.jsonl"
-language: "python"
-num_problems_to_evaluate: -1
-num_trials: 4
-ignore_first_k: 1
-max_time_per_run: 3
-temp_dir: null
-model_generated_potentially_faster_code_col: "model_generated_potentially_faster_code_col"
-slow_code_col: "slow_code_col"
-reference_code_col: "reference_code_col"
-is_prompt_based: false
-cpu_number: 1
-```
-**Step 5.** Finally, we can run the evaluation. We provide a script for this: `src/codenet_eval/run_eval.py`. The script takes the yaml file as input. Here is an example:
-
-```bash
-python src/codenet_eval/run_eval.py --eval_config eval/sample_eval_config.yaml
-```
 
 ### Benchmarks
 
@@ -188,7 +145,6 @@ Here we explain each part of this repo.
 ├── doc                         # Assets for the README
 ├── eval                        # Scripts for evaluating this framework and evaluation results
 │ ├── eval-results              # Evaluation results of this framework 
-│ ├── src                       # Evaluation scripts
 │ ├── to_be_eval                # Generated optimized code results to be evaluated
 │ ├── sample_eval_config.yaml   # Sample evaluation config
 │ └── others                    # Other evaluation scripts, currently unfinished
