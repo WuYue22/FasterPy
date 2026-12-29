@@ -1,0 +1,19 @@
+Deepseek-Coder-6.7B-Instruct  Split: eval  Progress: 989/989  Pass@1: 0.4267  Beyond@5: 0.4533
+ 
+Deepseek-Coder-6.7B-Instruct-FP  Split: eval  Progress: 989/989  Pass@1: 0.7179  Beyond@5: 0.5246
+
+Qwen2.5-Coder-7B-Instruct  Split: eval  Progress: 989/989  Pass@1: 0.5177  Beyond@5: 0.4906
+
+Qwen2.5-Coder-7B-Instruct-FP  Split: eval  Progress: 989/989  Pass@1: 0.7310  Beyond@5: 0.5109
+
+CodeLlama-7B-Instruct  Split: eval  Progress: 989/989  Pass@1: 0.6967  Beyond@5: 0.3012
+
+CodeLlama-7B-Instruct-FP  Split: eval  Progress: 989/989  Pass@1: 0.8129  Beyond@5: 0.5348
+
+Qwen-Max-0125  Split: eval  Progress: 989/989  Pass@1: 0.7705  Beyond@5: 0.6501
+
+Qwen-Max-0125-FP  Split: eval  Progress: 989/989  Pass@1: 0.8140  Beyond@5: 0.7234
+
+GPT-5.1-Codex  Split: eval  Progress: 989/989  Pass@1: 0.8241  Beyond@5: 0.7303
+
+GPT-5.1-Codex-FP  Split: eval  Progress: 989/989  Pass@1: 0.9141  Beyond@5: 0.7602
